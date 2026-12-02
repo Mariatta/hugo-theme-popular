@@ -45,9 +45,10 @@
 {{- end -}}
 {{- partial "fold.html" (printf "SUMMARY:%s" (partial "ics-escape.html" .Title)) -}}
 {{- /* A venueRef that matches no venue page falls back to the flat venue
-     and its address, as the event page does. */ -}}
+     and its address, as the event page does; an address with no venue name
+     is the location on its own (a hybrid event stays visibly in person). */ -}}
 {{- $venue := .Params.venue | default "" -}}{{- $address := .Params.address | default "" -}}
-{{- if and $venue $address }}{{ $venue = printf "%s, %s" $venue $address }}{{ end -}}{{- with .Params.venueRef }}{{ with site.GetPage (print "/venues/" .) }}{{ $venue = .Title }}{{ with .Params.address }}{{ $venue = printf "%s, %s" $venue . }}{{ end }}{{ end }}{{ end -}}
+{{- if and $venue $address }}{{ $venue = printf "%s, %s" $venue $address }}{{ else if $address }}{{ $venue = $address }}{{ end -}}{{- with .Params.venueRef }}{{ with site.GetPage (print "/venues/" .) }}{{ $venue = .Title }}{{ with .Params.address }}{{ $venue = printf "%s, %s" $venue . }}{{ end }}{{ end }}{{ end -}}
 {{- /* joinUrl: the online meeting link, withheld while planning or
      cancelled and made absolute by published-join-url.html. The feed is
      public, so anyone with its URL can read the link. With no physical venue
