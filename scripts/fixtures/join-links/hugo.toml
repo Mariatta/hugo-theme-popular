@@ -7,7 +7,8 @@
 # the same tab, and the uppercase event that `HTTPS:` still counts as a web
 # link for the JSON-LD. The dangling venueRef event pins the fallback to the
 # flat venue, and the relative joinUrl pins that the feed and JSON-LD make it
-# absolute and that the button stays in the same tab. Built and grepped by .github/workflows/image-alt.yml.
+# absolute and that the button stays in the same tab. Built and grepped by
+# .github/workflows/image-alt.yml.
 baseURL = "https://example.com/"
 title = "Join Links Fixture"
 theme = "popular"
