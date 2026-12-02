@@ -47,13 +47,12 @@
 {{- /* A venueRef that matches no venue page falls back to the flat venue,
      as the event page does. */ -}}
 {{- $venue := .Params.venue | default "" -}}{{- with .Params.venueRef }}{{ with site.GetPage (print "/venues/" .) }}{{ $venue = .Title }}{{ with .Params.address }}{{ $venue = printf "%s, %s" $venue . }}{{ end }}{{ end }}{{ end -}}
-{{- /* joinUrl: the online meeting link. Held back while the event is
-     planning (same rule as the RSVP button) and for a cancelled event. The
-     feed is public, so anyone with its URL can read the link. With no
-     physical venue it is also the LOCATION, the field calendar apps make
-     clickable most reliably. CONFERENCE is RFC 7986; few clients show it. */ -}}
-{{- $joinUrl := cond (or (eq .Params.planning true) (eq .Params.cancelled true)) "" (.Params.joinUrl | default "") -}}
-{{- with $joinUrl }}{{ $joinUrl = partial "abs-url.html" . }}{{ end -}}
+{{- /* joinUrl: the online meeting link, withheld while planning or
+     cancelled and made absolute by published-join-url.html. The feed is
+     public, so anyone with its URL can read the link. With no physical venue
+     it is also the LOCATION, the field calendar apps make clickable most
+     reliably. CONFERENCE is RFC 7986; few clients show it. */ -}}
+{{- $joinUrl := (partialCached "published-join-url.html" . .Path).absolute -}}
 {{- if and $joinUrl (not $venue) }}{{ $venue = $joinUrl }}{{ end -}}
 {{- with $venue }}{{ partial "fold.html" (printf "LOCATION:%s" (partial "ics-escape.html" .)) }}{{ end -}}
 {{- $desc := trim (.Description | default .Summary | plainify) " \n" -}}

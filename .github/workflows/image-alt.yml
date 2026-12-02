@@ -160,19 +160,45 @@ jobs:
           python3 scripts/check-jsonld.py "$out"
           # Page: outline button beside the RSVP, primary without one.
           grep -qF 'g-btn--outline g-btn--lg" href="https://example.com/meet/online?pwd=a,b;c"' "$out/events/online/index.html"
-          grep -qF 'g-btn--primary g-btn--lg" href="/watch/live/"' "$out/events/relative/index.html"
+          # A link to the site itself opens in the same tab; a full one in a new tab.
+          grep -qF 'g-btn--primary g-btn--lg" href="/watch/live/"><i' "$out/events/relative/index.html"
+          grep -qF 'href="zoommtg://zoom.us/join?confno=123"><i' "$out/events/app-link/index.html"
+          grep -qF '"url":"https://example.com/meet/upper"' "$out/events/uppercase/index.html"
           grep -qF '"url":"https://example.com/meet/online?pwd=a,b;c"' "$out/events/online/index.html"
           grep -qF '"url":"https://example.com/watch/live/"' "$out/events/relative/index.html"
+          grep -qF '"url":"https://example.com/events/app-link/"' "$out/events/app-link/index.html"
           # Feed, unfolded: escaped in TEXT values, raw in CONFERENCE, absolute.
           tr -d '\r' < "$out/events/calendar.ics" | sed -e ':a' -e 'N' -e '$!ba' -e 's/\n //g' > "$RUNNER_TEMP/join.ics"
           grep -qxF 'LOCATION:https://example.com/meet/online?pwd=a\,b\;c' "$RUNNER_TEMP/join.ics"
           grep -qF 'Join online: https://example.com/meet/online?pwd=a\,b\;c' "$RUNNER_TEMP/join.ics"
           grep -qxF 'CONFERENCE;VALUE=URI:https://example.com/meet/online?pwd=a,b;c' "$RUNNER_TEMP/join.ics"
           grep -qxF 'CONFERENCE;VALUE=URI:https://example.com/watch/live/' "$RUNNER_TEMP/join.ics"
+          grep -qxF 'CONFERENCE;VALUE=URI:zoommtg://zoom.us/join?confno=123' "$RUNNER_TEMP/join.ics"
           grep -qxF 'LOCATION:Flat Hall' "$RUNNER_TEMP/join.ics"
           if grep -rqE 'withheld-(while-planning|when-cancelled)' "$out"; then
             echo "::error::a planning or cancelled event published its joinUrl"; exit 1
           fi
+
+      - name: Bad join links stop the build
+        run: |
+          # Each bad joinUrl, even on a planning event, must fail the build
+          # with its message. The unsafe-scheme check is what makes the
+          # button's safeURL safe, so it must never silently pass.
+          THEME="$(basename "$GITHUB_WORKSPACE")"
+          check_bad () {  # check_bad <joinUrl TOML value> <expected message>
+            site="$RUNNER_TEMP/bad-join-site"
+            rm -rf "$site" && cp -R scripts/fixtures/join-links "$site"
+            printf '+++\ntitle = "Bad"\ndate = 2099-10-06\nplanning = true\njoinUrl = %s\n+++\n' "$1" > "$site/content/events/bad.md"
+            if hugo --source "$site" --themesDir "$GITHUB_WORKSPACE/.." --theme "$THEME" \
+                 --destination "$RUNNER_TEMP/bad-join-out" > "$RUNNER_TEMP/bad-join.log" 2>&1; then
+              echo "::error::joinUrl $1 built, but must stop the build"; exit 1
+            fi
+            grep -qF "$2" "$RUNNER_TEMP/bad-join.log" || { cat "$RUNNER_TEMP/bad-join.log"; exit 1; }
+          }
+          check_bad '"JaVaScript:alert(1)"' 'uses a scheme that is not allowed'
+          check_bad '"data:text/html,x"' 'uses a scheme that is not allowed'
+          check_bad '"meet.google.com/abc-defg"' 'is not a full link'
+          check_bad '"https://example.com/a\nb"' 'has a line break'
 
       - name: Multi-day events
         run: |

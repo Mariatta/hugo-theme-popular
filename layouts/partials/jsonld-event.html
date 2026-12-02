@@ -26,10 +26,16 @@
 {{- if $dates.multi }}{{ $ld = merge $ld (dict "endDate" ($dates.end.Format "2006-01-02")) }}{{ end -}}
 {{- with .Description | default .Summary }}{{ $ld = merge $ld (dict "description" (. | plainify | truncate 300)) }}{{ end -}}
 {{- if eq .Params.online true -}}
-  {{- /* The join link wins when it is published (not planning, not
-       cancelled: the same rule as the event page and calendar feed). */ -}}
+  {{- /* The published join link wins (published-join-url.html) when it is a
+       web link, since schema.org wants one here (an app link like zoommtg:
+       stays on the page and in the feed), then the RSVP link. */ -}}
   {{- $virtualUrl := .Params.rsvp | default .Permalink -}}
-  {{- if and .Params.joinUrl (ne .Params.planning true) (ne .Params.cancelled true) }}{{ $virtualUrl = partial "abs-url.html" .Params.joinUrl }}{{ end -}}
+  {{- $join := partialCached "published-join-url.html" . .Path -}}
+  {{- if and $join.absolute $join.web -}}
+    {{- /* Scheme lowercased (HTTPS: reads as https:), the rest as written. */ -}}
+    {{- $scheme := index (findRE `^[a-zA-Z]+:` $join.absolute) 0 -}}
+    {{- $virtualUrl = printf "%s%s" (lower $scheme) (strings.TrimPrefix $scheme $join.absolute) -}}
+  {{- end -}}
   {{- $ld = merge $ld (dict "location" (dict "@type" "VirtualLocation" "url" $virtualUrl)) -}}
 {{- else if $venuePage -}}
   {{- $loc := dict "@type" "Place" "name" $venuePage.Title -}}
