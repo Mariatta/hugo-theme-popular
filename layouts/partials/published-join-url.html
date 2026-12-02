@@ -26,13 +26,18 @@
      Mirrors Astro's publishedJoinUrl(), isFullJoinUrl(), isWebJoinUrl(),
      absoluteJoinUrl() and the joinUrl schema. The link is public once
      published: see PARITY.md, "Join links". */ -}}
-{{- $url := strings.TrimSpace (string (.Params.joinUrl | default "")) -}}
+{{- /* Trim what JavaScript's .trim() trims (Go's TrimSpace skips U+FEFF),
+     so a link with stray spaces at its ends builds on both sides. */ -}}
+{{- $url := replaceRE `^[\s\v\p{Z}\x{FEFF}]+|[\s\v\p{Z}\x{FEFF}]+$` "" (string (.Params.joinUrl | default "")) -}}
 {{- $full := false -}}
 {{- $web := false -}}
 {{- $newTab := false -}}
 {{- with $url -}}
   {{- if findRE `[\r\n]` . }}{{ errorf "%s: joinUrl has a line break; write the link on one line" $.File.Path }}{{ end -}}
-  {{- if and (not (findRE `[\r\n]` .)) (findRE `\s` .) }}{{ errorf "%s: joinUrl %q has a space; copy just the link" $.File.Path . }}{{ end -}}
+  {{- /* Go's \s is ASCII only; this class also catches what JavaScript's \s
+       does (a non-breaking space pasted from a rich-text invite, \v, other
+       Unicode spaces), so Hugo and Astro stop on the same links. */ -}}
+  {{- if and (not (findRE `[\r\n]` .)) (findRE `[\s\v\p{Z}\x{FEFF}]` .) }}{{ errorf "%s: joinUrl %q has a space; copy just the link" $.File.Path . }}{{ end -}}
   {{- if findRE `(?i)^(javascript|data|vbscript):` . }}{{ errorf "%s: joinUrl %q uses a scheme that is not allowed for a link" $.File.Path . }}{{ end -}}
   {{- $full = or (gt (len (findRE `^[a-zA-Z][a-zA-Z0-9+-]*:` .)) 0) (hasPrefix . "//") -}}
   {{- $newTab = or (gt (len (findRE `(?i)^https?:` .)) 0) (hasPrefix . "//") -}}
