@@ -92,12 +92,12 @@
     {{ end }}
 
     {{- /* An event still being planned takes no RSVPs yet, even with `rsvp` set,
-         and does not publish its `joinUrl` either (published-join-url.html,
-         which also withholds it for a cancelled event). A web link opens in a
+         nor does a cancelled one, and neither publishes its `joinUrl`
+         (published-join-url.html). A web link opens in a
          new tab; a page on this site or an app link in the same one. */ -}}
     {{- $join := partialCached "published-join-url.html" . .Path -}}
     {{- $joinUrl := $join.url -}}
-    {{- $rsvp := cond (eq .Params.planning true) "" (.Params.rsvp | default "") -}}
+    {{- $rsvp := cond (or (eq .Params.planning true) (eq .Params.cancelled true)) "" (.Params.rsvp | default "") -}}
     {{ if or $rsvp $joinUrl }}<div class="g-row" style="margin-top:var(--space-4);gap:var(--space-2)">{{ with $rsvp }}<a class="g-btn g-btn--primary g-btn--lg" href="{{ partial "rel-href.html" . }}"><i class="fa-solid fa-calendar" aria-hidden="true"></i> {{ i18n "rsvpExternal" }}</a>{{ end }}{{ with $joinUrl }}<a class="g-btn {{ if $rsvp }}g-btn--outline{{ else }}g-btn--primary{{ end }} g-btn--lg" href="{{ (partial "rel-href.html" .) | safeURL }}"{{ if $join.newTab }} rel="noopener" target="_blank"{{ end }}><i class="fa-solid fa-video" aria-hidden="true"></i> {{ i18n "joinOnline" }}</a>{{ end }}</div>{{ end }}
    </div>
   </div>

@@ -86,7 +86,7 @@ talks:
 ```
 {{% /fw %}}
 
-**State:** an event row carries one badge. `cancelled = true` shows "Cancelled", `planning = true` shows "Planning", a missing venue shows "Venue wanted", and everything else shows "Confirmed", in that order. Use `planning` for an event that is on the calendar but not nailed down yet: it also hides the RSVP button everywhere, including the home page, so you can fill `rsvp` in ahead of time and have it appear the moment you drop the flag.
+**State:** an event row carries one badge. `cancelled = true` shows "Cancelled", `planning = true` shows "Planning", a missing venue shows "Venue wanted", and everything else shows "Confirmed", in that order. Use `planning` for an event that is on the calendar but not nailed down yet: it also hides the RSVP button everywhere, including the home page, so you can fill `rsvp` in ahead of time and have it appear the moment you drop the flag. A cancelled event hides the RSVP button too.
 
 **Where:** either `venueRef = "slug"` pointing at a [venue page](#venues) (inherits its name, address and arrival notes), or the flat `venue` + `address` fields for a one-off location.
 
