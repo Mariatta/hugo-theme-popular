@@ -37,6 +37,13 @@ Releases) or subscribe to the releases feed
   `STRINGS` can add it to translate the label, and fall back to English
   until they do.
 
+### Fixed
+
+- **Hugo: the calendar feed keeps the venue when `venueRef` matches no venue
+  page.** An event whose `venueRef` pointed at a missing venue page got no
+  `LOCATION` in the feed, even with a flat `venue` set. It now falls back to
+  `venue`, as the event page and the Astro feed already did.
+
 ## [0.15.0] - 2026-11-27
 
 ### Added

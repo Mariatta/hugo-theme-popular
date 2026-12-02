@@ -320,7 +320,7 @@ the content file itself is as public as the repository it lives in.
 |---|---|
 | Event page | "Join online" button (i18n `joinOnline`), next to the RSVP button; `primary` when there is no RSVP button, `outline` beside one |
 | `.ics` DESCRIPTION | a `Join online: <url>` line, after the description and before `checkin` |
-| `.ics` LOCATION | the URL, only when the event has no venue (no `venueRef` page and no `venue`) |
+| `.ics` LOCATION | the URL, only when the event has no venue (no `venueRef` page and no `venue`; a `venueRef` matching no page falls back to `venue`) |
 | `.ics` CONFERENCE | `CONFERENCE;VALUE=URI:<url>` (RFC 7986; few clients render it) |
 | JSON-LD | `VirtualLocation.url` when `online = true`, ahead of `rsvp` and the permalink |
 

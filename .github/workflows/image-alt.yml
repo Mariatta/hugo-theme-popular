@@ -169,6 +169,7 @@ jobs:
           grep -qF 'Join online: https://example.com/meet/online?pwd=a\,b\;c' "$RUNNER_TEMP/join.ics"
           grep -qxF 'CONFERENCE;VALUE=URI:https://example.com/meet/online?pwd=a,b;c' "$RUNNER_TEMP/join.ics"
           grep -qxF 'CONFERENCE;VALUE=URI:https://example.com/watch/live/' "$RUNNER_TEMP/join.ics"
+          grep -qxF 'LOCATION:Flat Hall' "$RUNNER_TEMP/join.ics"
           if grep -rqE 'withheld-(while-planning|when-cancelled)' "$out"; then
             echo "::error::a planning or cancelled event published its joinUrl"; exit 1
           fi
