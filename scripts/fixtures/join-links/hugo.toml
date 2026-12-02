@@ -5,9 +5,10 @@
 # appear anywhere in the build, nor may the planning event's RSVP link. The
 # app-link event pins that any `scheme:` link is written as is and opens in
 # the same tab, and the uppercase event that `HTTPS:` still counts as a web
-# link for the JSON-LD. The dangling venueRef event pins the fallback to the
-# flat venue, and the relative joinUrl pins that the feed and JSON-LD make it
-# absolute and that the button stays in the same tab. Built and grepped by
+# link for the JSON-LD, and the protocol-relative event that `//` gets https:.
+# The dangling venueRef event pins the fallback to the flat venue, and the
+# relative joinUrl pins that the feed and JSON-LD make it absolute and that
+# the button stays in the same tab. Built and grepped by
 # .github/workflows/image-alt.yml.
 baseURL = "https://example.com/"
 title = "Join Links Fixture"

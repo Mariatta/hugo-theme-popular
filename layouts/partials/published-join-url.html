@@ -5,7 +5,10 @@
        url       the link as written, or "" while it must stay unpublished:
                  a `planning` event or a cancelled one
        absolute  the link for the feed and JSON-LD: a path on the site made
-                 absolute, a full link (any `scheme:` or `//`) as written
+                 absolute, a `//` link given https: (a calendar app has no
+                 page to borrow a scheme from), any other full link (a
+                 `scheme:` with no dot, so a host with a port such as
+                 meet.example.com:8443 is not taken for one) as written
        web       true when `absolute` is an http: or https: link (a path on
                  the site counts), the only kind the JSON-LD takes, since
                  schema.org wants a web URL there
@@ -14,7 +17,8 @@
                  or it would leave an empty one behind
      An empty value means no link. The build stops, also while planning, so
      a bad link fails before it is published, on a link with a line break
-     (it would inject lines into the feed), with neither a scheme nor a
+     (it would inject lines into the feed), with a space (a pasted
+     "link (passcode 456)" is not a link), with neither a scheme nor a
      leading slash ("meet.google.com/abc" would resolve as a page on the
      site), or with a javascript:, data: or vbscript: scheme. That last check
      is what lets the button mark the link safeURL, which app schemes like
@@ -28,13 +32,18 @@
 {{- $newTab := false -}}
 {{- with $url -}}
   {{- if findRE `[\r\n]` . }}{{ errorf "%s: joinUrl has a line break; write the link on one line" $.File.Path }}{{ end -}}
+  {{- if and (not (findRE `[\r\n]` .)) (findRE `\s` .) }}{{ errorf "%s: joinUrl %q has a space; copy just the link" $.File.Path . }}{{ end -}}
   {{- if findRE `(?i)^(javascript|data|vbscript):` . }}{{ errorf "%s: joinUrl %q uses a scheme that is not allowed for a link" $.File.Path . }}{{ end -}}
-  {{- $full = or (gt (len (findRE `^[a-zA-Z][a-zA-Z0-9+.-]*:` .)) 0) (hasPrefix . "//") -}}
+  {{- $full = or (gt (len (findRE `^[a-zA-Z][a-zA-Z0-9+-]*:` .)) 0) (hasPrefix . "//") -}}
   {{- $newTab = or (gt (len (findRE `(?i)^https?:` .)) 0) (hasPrefix . "//") -}}
   {{- if not (or $full (hasPrefix . "/")) }}{{ errorf "%s: joinUrl %q is not a full link; copy the whole link from your meeting app, starting with https://" $.File.Path . }}{{ end -}}
 {{- end -}}
 {{- if or (eq .Params.planning true) (eq .Params.cancelled true) }}{{ $url = "" }}{{ end -}}
 {{- $absolute := "" -}}
-{{- with $url }}{{ $absolute = cond $full . (partial "abs-url.html" .) }}{{ end -}}
+{{- with $url -}}
+  {{- if hasPrefix . "//" }}{{ $absolute = printf "https:%s" . -}}
+  {{- else if $full }}{{ $absolute = . -}}
+  {{- else }}{{ $absolute = partial "abs-url.html" . }}{{ end -}}
+{{- end -}}
 {{- $web = gt (len (findRE `(?i)^https?:` $absolute)) 0 -}}
 {{- return (dict "url" $url "absolute" $absolute "web" $web "newTab" $newTab) -}}

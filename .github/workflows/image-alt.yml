@@ -164,6 +164,7 @@ jobs:
           grep -qF 'g-btn--primary g-btn--lg" href="/watch/live/"><i' "$out/events/relative/index.html"
           grep -qF 'href="zoommtg://zoom.us/join?confno=123"><i' "$out/events/app-link/index.html"
           grep -qF '"url":"https://example.com/meet/upper"' "$out/events/uppercase/index.html"
+          grep -qF '"url":"https://example.com/meet/protocol-relative"' "$out/events/protocol-relative/index.html"
           grep -qF '"url":"https://example.com/meet/online?pwd=a,b;c"' "$out/events/online/index.html"
           grep -qF '"url":"https://example.com/watch/live/"' "$out/events/relative/index.html"
           grep -qF '"url":"https://example.com/events/app-link/"' "$out/events/app-link/index.html"
@@ -174,6 +175,7 @@ jobs:
           grep -qxF 'CONFERENCE;VALUE=URI:https://example.com/meet/online?pwd=a,b;c' "$RUNNER_TEMP/join.ics"
           grep -qxF 'CONFERENCE;VALUE=URI:https://example.com/watch/live/' "$RUNNER_TEMP/join.ics"
           grep -qxF 'CONFERENCE;VALUE=URI:zoommtg://zoom.us/join?confno=123' "$RUNNER_TEMP/join.ics"
+          grep -qxF 'CONFERENCE;VALUE=URI:https://example.com/meet/protocol-relative' "$RUNNER_TEMP/join.ics"
           grep -qxF 'LOCATION:Flat Hall' "$RUNNER_TEMP/join.ics"
           if grep -rqE 'withheld-(while-planning|when-cancelled)' "$out"; then
             echo "::error::a planning or cancelled event published its joinUrl or RSVP link"; exit 1
@@ -198,6 +200,8 @@ jobs:
           check_bad '"JaVaScript:alert(1)"' 'uses a scheme that is not allowed'
           check_bad '"data:text/html,x"' 'uses a scheme that is not allowed'
           check_bad '"meet.google.com/abc-defg"' 'is not a full link'
+          check_bad '"meet.example.com:8443/room"' 'is not a full link'
+          check_bad '"https://zoom.us/j/123 (passcode 456)"' 'has a space'
           check_bad '"https://example.com/a\nb"' 'has a line break'
 
       - name: Multi-day events
