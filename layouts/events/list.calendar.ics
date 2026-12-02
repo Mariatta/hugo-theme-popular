@@ -45,12 +45,21 @@
 {{- end -}}
 {{- partial "fold.html" (printf "SUMMARY:%s" (partial "ics-escape.html" .Title)) -}}
 {{- $venue := "" -}}{{- with .Params.venueRef }}{{ with site.GetPage (print "/venues/" .) }}{{ $venue = .Title }}{{ with .Params.address }}{{ $venue = printf "%s, %s" $venue . }}{{ end }}{{ end }}{{ else }}{{ $venue = .Params.venue }}{{ end -}}
+{{- /* joinUrl: the online meeting link. Held back while the event is
+     planning (same rule as the RSVP button) and for a cancelled event. The
+     feed is public, so anyone with its URL can read the link. With no
+     physical venue it is also the LOCATION, the field calendar apps make
+     clickable most reliably. CONFERENCE is RFC 7986; few clients show it. */ -}}
+{{- $joinUrl := cond (or (eq .Params.planning true) (eq .Params.cancelled true)) "" (.Params.joinUrl | default "") -}}
+{{- if and $joinUrl (not $venue) }}{{ $venue = $joinUrl }}{{ end -}}
 {{- with $venue }}{{ partial "fold.html" (printf "LOCATION:%s" (partial "ics-escape.html" .)) }}{{ end -}}
 {{- $desc := trim (.Description | default .Summary | plainify) " \n" -}}
+{{- with $joinUrl }}{{ $desc = printf "%s\n%s: %s" $desc (i18n "joinOnline") . }}{{ end -}}
 {{- with .Params.checkin }}{{ $desc = printf "%s\n%s" $desc . }}{{ end -}}
 {{- $desc = printf "%s\n%s" $desc .Permalink -}}
 {{- partial "fold.html" (printf "DESCRIPTION:%s" (partial "ics-escape.html" $desc)) -}}
 {{- partial "fold.html" (printf "URL:%s" .Permalink) -}}
+{{- with $joinUrl }}{{ partial "fold.html" (printf "CONFERENCE;VALUE=URI:%s" .) }}{{ end -}}
 {{- partial "fold.html" (printf "STATUS:%s" (cond (eq .Params.cancelled true) "CANCELLED" "CONFIRMED")) -}}
 {{- partial "fold.html" "END:VEVENT" -}}
 {{- end -}}

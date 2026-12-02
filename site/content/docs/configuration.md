@@ -164,6 +164,12 @@ Timed events (a parseable `time`) get a start and a 2-hour default end
 Cancelled events carry `STATUS:CANCELLED`. On Astro the feed is always at
 `/events/calendar.ics`, no opt-in needed.
 
+An event's `joinUrl` (its online meeting link) is written into the feed: in
+the description, as the location when there is no physical venue, and as an
+RFC 7986 `CONFERENCE` property. **The feed is public**, so publishing a join
+link there publishes it to anyone who fetches the feed. See [online events and
+join links](/docs/content-model/#online-events-and-join-links) before you use it.
+
 ## Search-engine basics
 
 The theme emits a `robots.txt` pointing at your sitemap, plus `og:locale`

@@ -53,6 +53,10 @@ Optional event fields:
   schema.org has no status for "we are still working on it", so the structured
   data is unchanged and the event stays `EventScheduled`.
 - `online = true`: an online event (virtual location, online attendance mode).
+  The virtual location's URL is the event's `joinUrl` when set (and not
+  planning or cancelled), otherwise `rsvp`, otherwise the event page. That puts
+  the join link in the page's structured data too, which search engines read:
+  see [online events and join links](/docs/content-model/#online-events-and-join-links).
 - `price`, `currency`, `cost`: for paid events (`cost` is the displayed text,
   `price`/`currency` feed the structured offer).
 - `imageAlt`: alt text for the social share image.

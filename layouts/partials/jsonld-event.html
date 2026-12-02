@@ -26,7 +26,11 @@
 {{- if $dates.multi }}{{ $ld = merge $ld (dict "endDate" ($dates.end.Format "2006-01-02")) }}{{ end -}}
 {{- with .Description | default .Summary }}{{ $ld = merge $ld (dict "description" (. | plainify | truncate 300)) }}{{ end -}}
 {{- if eq .Params.online true -}}
-  {{- $ld = merge $ld (dict "location" (dict "@type" "VirtualLocation" "url" (.Params.rsvp | default .Permalink))) -}}
+  {{- /* The join link wins when it is published (not planning, not
+       cancelled: the same rule as the event page and calendar feed). */ -}}
+  {{- $virtualUrl := .Params.rsvp | default .Permalink -}}
+  {{- if and .Params.joinUrl (ne .Params.planning true) (ne .Params.cancelled true) }}{{ $virtualUrl = .Params.joinUrl }}{{ end -}}
+  {{- $ld = merge $ld (dict "location" (dict "@type" "VirtualLocation" "url" $virtualUrl)) -}}
 {{- else if $venuePage -}}
   {{- $loc := dict "@type" "Place" "name" $venuePage.Title -}}
   {{- with $venuePage.Params.address }}{{ $loc = merge $loc (dict "address" .) }}{{ end -}}

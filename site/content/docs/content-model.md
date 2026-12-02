@@ -47,7 +47,7 @@ guestAuthors:
 
 ## Events
 
-`title`, `date` (the event's start, decides upcoming vs past automatically), `description`, `image`, `tags[]`, `time`, `rsvp`, and `venueWanted = true` for a "Venue wanted" badge.
+`title`, `date` (the event's start, decides upcoming vs past automatically), `description`, `image`, `tags[]`, `time`, `rsvp`, `joinUrl` ([online events](#online-events-and-join-links), and read the warning there), and `venueWanted = true` for a "Venue wanted" badge.
 
 Write `date` and `endDate` without a UTC offset: `2027-01-16` or `2027-01-16T18:00:00`, not `2027-01-16T18:00:00-07:00`. With an offset the day can shift by one, and the Hugo and Astro themes then show different days.
 
@@ -96,6 +96,30 @@ talks:
 
 {{% fw "hugo" %}}
 Set `buildFuture = true` in your `hugo.toml`. Upcoming events have a future `date`, and without it Hugo treats that as a future publish date and drops them from the build.
+{{% /fw %}}
+
+### Online events and join links
+
+`joinUrl` is the meeting link for an online or hybrid event (Zoom, Google Meet, Jitsi, a livestream). It adds a "Join online" button to the event page and goes into the [calendar feed](/docs/configuration/#calendar-feed-ical), so it shows up inside the event in subscribers' calendars: in the description, and as the location when the event has no physical venue. Like `rsvp`, it stays hidden everywhere, the feed included, while `planning = true`, so you can paste it in early. A cancelled event never shows it. Pair it with `online = true` for the [structured data](/docs/seo/).
+
+{{% callout tone="warn" title="A join link here is public" %}}
+Anyone can find a `joinUrl`, not just people who RSVP'd. It is in the event page's HTML, in `/events/calendar.ics` (which anyone can fetch, subscribed or not, and which calendar services cache), in search engines that crawl either one, and in your content file, so it is also in your repository's history if the repository is public. Deleting it later does not take it back from calendars that already synced it or from git history.
+
+Only use `joinUrl` for a link you would be fine posting publicly. For anything else, turn on your meeting tool's protections (a waiting room, a passcode, sign-in required), or leave `joinUrl` out and send the link to registered attendees through your RSVP tool.
+{{% /callout %}}
+
+{{% fw "hugo" %}}
+```toml
+online = true
+joinUrl = "https://example.com/meeting/123"
+```
+{{% /fw %}}
+
+{{% fw "astro" %}}
+```yaml
+online: true
+joinUrl: "https://example.com/meeting/123"
+```
 {{% /fw %}}
 
 ## Organizers

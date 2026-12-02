@@ -91,8 +91,13 @@
       </div>
     {{ end }}
 
-    {{- /* An event still being planned takes no RSVPs yet, even with `rsvp` set. */ -}}
-    {{ if ne .Params.planning true }}{{ with .Params.rsvp }}<div class="g-row" style="margin-top:var(--space-4)"><a class="g-btn g-btn--primary g-btn--lg" href="{{ partial "rel-href.html" . }}"><i class="fa-solid fa-calendar" aria-hidden="true"></i> {{ i18n "rsvpExternal" }}</a></div>{{ end }}{{ end }}
+    {{- /* An event still being planned takes no RSVPs yet, even with `rsvp` set,
+         and does not publish its `joinUrl` either. A cancelled event has
+         nothing to join. The join link is public once rendered: see the
+         `joinUrl` warning in PARITY.md. */ -}}
+    {{- $joinUrl := cond (or (eq .Params.planning true) (eq .Params.cancelled true)) "" (.Params.joinUrl | default "") -}}
+    {{- $rsvp := cond (eq .Params.planning true) "" (.Params.rsvp | default "") -}}
+    {{ if or $rsvp $joinUrl }}<div class="g-row" style="margin-top:var(--space-4);gap:var(--space-2)">{{ with $rsvp }}<a class="g-btn g-btn--primary g-btn--lg" href="{{ partial "rel-href.html" . }}"><i class="fa-solid fa-calendar" aria-hidden="true"></i> {{ i18n "rsvpExternal" }}</a>{{ end }}{{ with $joinUrl }}<a class="g-btn {{ if $rsvp }}g-btn--outline{{ else }}g-btn--primary{{ end }} g-btn--lg" href="{{ partial "rel-href.html" . }}" rel="noopener" target="_blank"><i class="fa-solid fa-video" aria-hidden="true"></i> {{ i18n "joinOnline" }}</a>{{ end }}</div>{{ end }}
    </div>
   </div>
 </article>
