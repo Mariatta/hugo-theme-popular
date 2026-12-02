@@ -1,0 +1,34 @@
+# Fixture site for the join-link build-and-grep test (PARITY.md, "Join
+# links"). The online event's joinUrl carries a comma and a semicolon, which
+# the feed must escape in LOCATION and DESCRIPTION and leave raw in
+# CONFERENCE. The planning and cancelled events carry join links that must not
+# appear anywhere in the build. The relative joinUrl pins that the feed and JSON-LD
+# make it absolute. Built and grepped by .github/workflows/image-alt.yml.
+baseURL = "https://example.com/"
+title = "Join Links Fixture"
+theme = "popular"
+buildFuture = true
+
+[outputs]
+  home = ["HTML", "LLMS"]
+
+[params]
+  brandName = "Join links"
+  brandSub = "Fixture"
+  logo = "images/logo.png"
+  ogImage = "images/hero.png"
+
+  [params.footer]
+    tagline = "Fixture footer"
+    [params.footer.credit]
+      label = "Popular. A Hugo theme by Mariatta."
+      url = "https://popular.mariatta.ca/"
+
+[mediaTypes."text/calendar"]
+  suffixes = ["ics"]
+
+[outputFormats.Calendar]
+  mediaType = "text/calendar"
+  baseName = "calendar"
+  isPlainText = true
+  noUgly = true

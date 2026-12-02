@@ -144,6 +144,35 @@ jobs:
             grep -q 'Join our chat' "$out/$page"
           done
 
+      - name: Join links
+        run: |
+          # joinUrl is published on the page, in the feed and in the JSON-LD,
+          # and withheld from all three while planning or cancelled (PARITY.md,
+          # "Join links").
+          THEME="$(basename "$GITHUB_WORKSPACE")"
+          SRC=scripts/fixtures/join-links
+          hugo --source "$SRC" \
+               --themesDir "$(realpath --relative-to="$SRC" "$GITHUB_WORKSPACE/..")" \
+               --theme "$THEME" \
+               --destination "$GITHUB_WORKSPACE/join-links-out"
+          out="$GITHUB_WORKSPACE/join-links-out"
+          python3 scripts/check-ics.py "$out"
+          python3 scripts/check-jsonld.py "$out"
+          # Page: outline button beside the RSVP, primary without one.
+          grep -qF 'g-btn--outline g-btn--lg" href="https://example.com/meet/online?pwd=a,b;c"' "$out/events/online/index.html"
+          grep -qF 'g-btn--primary g-btn--lg" href="/watch/live/"' "$out/events/relative/index.html"
+          grep -qF '"url":"https://example.com/meet/online?pwd=a,b;c"' "$out/events/online/index.html"
+          grep -qF '"url":"https://example.com/watch/live/"' "$out/events/relative/index.html"
+          # Feed, unfolded: escaped in TEXT values, raw in CONFERENCE, absolute.
+          tr -d '\r' < "$out/events/calendar.ics" | sed -e ':a' -e 'N' -e '$!ba' -e 's/\n //g' > "$RUNNER_TEMP/join.ics"
+          grep -qxF 'LOCATION:https://example.com/meet/online?pwd=a\,b\;c' "$RUNNER_TEMP/join.ics"
+          grep -qF 'Join online: https://example.com/meet/online?pwd=a\,b\;c' "$RUNNER_TEMP/join.ics"
+          grep -qxF 'CONFERENCE;VALUE=URI:https://example.com/meet/online?pwd=a,b;c' "$RUNNER_TEMP/join.ics"
+          grep -qxF 'CONFERENCE;VALUE=URI:https://example.com/watch/live/' "$RUNNER_TEMP/join.ics"
+          if grep -rqE 'withheld-(while-planning|when-cancelled)' "$out"; then
+            echo "::error::a planning or cancelled event published its joinUrl"; exit 1
+          fi
+
       - name: Multi-day events
         run: |
           # A fixture event that started in the past and ends far in the

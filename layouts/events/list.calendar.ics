@@ -51,6 +51,7 @@
      physical venue it is also the LOCATION, the field calendar apps make
      clickable most reliably. CONFERENCE is RFC 7986; few clients show it. */ -}}
 {{- $joinUrl := cond (or (eq .Params.planning true) (eq .Params.cancelled true)) "" (.Params.joinUrl | default "") -}}
+{{- with $joinUrl }}{{ $joinUrl = partial "abs-url.html" . }}{{ end -}}
 {{- if and $joinUrl (not $venue) }}{{ $venue = $joinUrl }}{{ end -}}
 {{- with $venue }}{{ partial "fold.html" (printf "LOCATION:%s" (partial "ics-escape.html" .)) }}{{ end -}}
 {{- $desc := trim (.Description | default .Summary | plainify) " \n" -}}

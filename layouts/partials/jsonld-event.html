@@ -29,7 +29,7 @@
   {{- /* The join link wins when it is published (not planning, not
        cancelled: the same rule as the event page and calendar feed). */ -}}
   {{- $virtualUrl := .Params.rsvp | default .Permalink -}}
-  {{- if and .Params.joinUrl (ne .Params.planning true) (ne .Params.cancelled true) }}{{ $virtualUrl = .Params.joinUrl }}{{ end -}}
+  {{- if and .Params.joinUrl (ne .Params.planning true) (ne .Params.cancelled true) }}{{ $virtualUrl = partial "abs-url.html" .Params.joinUrl }}{{ end -}}
   {{- $ld = merge $ld (dict "location" (dict "@type" "VirtualLocation" "url" $virtualUrl)) -}}
 {{- else if $venuePage -}}
   {{- $loc := dict "@type" "Place" "name" $venuePage.Title -}}
