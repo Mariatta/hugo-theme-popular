@@ -51,11 +51,11 @@ Optional event fields:
   structured data), so the two never disagree.
 - `planning = true`: a "Planning" badge and no RSVP button. schema.org has no
   status for "we are still working on it", so the event stays
-  `EventScheduled`; the structured data only leaves out the join link, as
-  the page does.
+  `EventScheduled`; the structured data only leaves out the RSVP and join
+  links, as the page does.
 - `online = true`: an online event (virtual location, online attendance mode).
   The virtual location's URL is the event's `joinUrl` when it is a web link
-  (and not planning or cancelled), otherwise `rsvp`,
+  (and not planning or cancelled), otherwise `rsvp` (not while planning),
   otherwise the event page. That puts the join link in the page's structured
   data too, which search engines read: see
   [online events and join links](/docs/content-model/#online-events-and-join-links).
