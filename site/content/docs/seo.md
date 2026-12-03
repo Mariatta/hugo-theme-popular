@@ -48,11 +48,17 @@ first**. Write `date` as a plain calendar date and the clock time in `time`.
 Optional event fields:
 
 - `cancelled = true`: marks the event cancelled (a visible badge **and** the
-  structured data), so the two never disagree.
-- `planning = true`: a "Planning" badge and no RSVP button. Presentation only:
-  schema.org has no status for "we are still working on it", so the structured
-  data is unchanged and the event stays `EventScheduled`.
+  structured data), so the two never disagree, and hides the RSVP button.
+- `planning = true`: a "Planning" badge and no RSVP button. schema.org has no
+  status for "we are still working on it", so the event stays
+  `EventScheduled`; the structured data only leaves out the RSVP and join
+  links, as the page does.
 - `online = true`: an online event (virtual location, online attendance mode).
+  The virtual location's URL is the event's `joinUrl` when it is a web link,
+  otherwise `rsvp`, otherwise the event page. A planning or cancelled event
+  uses the event page. That puts the join link in the page's structured
+  data too, which search engines read: see
+  [online events and join links](/docs/content-model/#online-events-and-join-links).
 - `price`, `currency`, `cost`: for paid events (`cost` is the displayed text,
   `price`/`currency` feed the structured offer).
 - `imageAlt`: alt text for the social share image.

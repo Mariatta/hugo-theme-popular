@@ -26,6 +26,9 @@ other = "RSVP"
 [rsvpExternal]
 other = "RSVP on Luma"
 
+[joinOnline]
+other = "Join online"
+
 [allEvents]
 other = "All events"
 [allSpeakers]

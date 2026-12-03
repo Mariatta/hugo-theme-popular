@@ -1,0 +1,59 @@
+{{- /* An event's join link, as the event page, the calendar feed and the
+     JSON-LD publish it. Context = an event page. Call it cached per page:
+       partialCached "published-join-url.html" . .Path
+     so its build checks report once. Returns a dict:
+       url       the link as written, or "" while it must stay unpublished:
+                 a `planning` event or a cancelled one
+       absolute  the link for the feed and JSON-LD: a path on the site made
+                 absolute, a `//` link given https: (a calendar app has no
+                 page to borrow a scheme from), any other full link (a
+                 `scheme:` with no dot, so a host with a port such as
+                 meet.example.com:8443 is not taken for one) as written
+       web       true when `absolute` is an http: or https: link (a path on
+                 the site counts), the only kind the JSON-LD takes, since
+                 schema.org wants a web URL there
+       newTab    true for a web link or a `//` one, which the button opens in
+                 a new tab; an app link like zoommtg: stays in the same tab,
+                 or it would leave an empty one behind
+     An empty value means no link. The build stops, also while planning, so
+     a bad link fails before it is published, on a link with a line break
+     (it would inject lines into the feed), with a space or an invisible
+     character (a pasted "link (passcode 456)" is not a link, nor is one
+     carrying a zero-width space), with a backslash (browsers read /\host
+     as //host, another site), with neither a scheme nor a
+     leading slash ("meet.google.com/abc" would resolve as a page on the
+     site), or with a javascript:, data: or vbscript: scheme. That last check
+     is what lets the button mark the link safeURL, which app schemes like
+     zoommtg: need: Go's templates otherwise replace them with #ZgotmplZ.
+     Mirrors Astro's publishedJoinUrl(), isFullJoinUrl(), isWebJoinUrl(),
+     absoluteJoinUrl() and the joinUrl schema. The link is public once
+     published: see PARITY.md, "Join links". */ -}}
+{{- /* Trim what JavaScript's .trim() trims (Go's TrimSpace skips U+FEFF),
+     so a link with stray spaces at its ends builds on both sides. */ -}}
+{{- $url := replaceRE `^[\s\v\p{Z}\x{FEFF}]+|[\s\v\p{Z}\x{FEFF}]+$` "" (string (.Params.joinUrl | default "")) -}}
+{{- $full := false -}}
+{{- $web := false -}}
+{{- $newTab := false -}}
+{{- with $url -}}
+  {{- if findRE `[\r\n]` . }}{{ errorf "%s: joinUrl has a line break; write the link on one line" $.File.Path }}{{ end -}}
+  {{- /* Go's \s is ASCII only; this class also catches what JavaScript's \s
+       does (a non-breaking space pasted from a rich-text invite, \v, other
+       Unicode spaces), plus the zero-width ones, direction marks and soft
+       hyphen neither \s matches, so Hugo and Astro stop on the same links.
+       */ -}}
+  {{- if and (not (findRE `[\r\n]` .)) (findRE `[\s\v\p{Z}\x{FEFF}\x{200B}-\x{200F}\x{2060}\x{00AD}]` .) }}{{ errorf "%s: joinUrl %q has a space or an invisible character; copy just the link" $.File.Path . }}{{ end -}}
+  {{- if findRE `\\` . }}{{ errorf "%s: joinUrl %q has a backslash; copy the link exactly as your meeting app gives it" $.File.Path . }}{{ end -}}
+  {{- if findRE `(?i)^(javascript|data|vbscript):` . }}{{ errorf "%s: joinUrl %q uses a scheme that is not allowed for a link" $.File.Path . }}{{ end -}}
+  {{- $full = or (gt (len (findRE `^[a-zA-Z][a-zA-Z0-9+-]*:` .)) 0) (hasPrefix . "//") -}}
+  {{- $newTab = or (gt (len (findRE `(?i)^https?:` .)) 0) (hasPrefix . "//") -}}
+  {{- if not (or $full (hasPrefix . "/")) }}{{ errorf "%s: joinUrl %q is not a full link; copy the whole link from your meeting app, starting with https://" $.File.Path . }}{{ end -}}
+{{- end -}}
+{{- if or (eq .Params.planning true) (eq .Params.cancelled true) }}{{ $url = "" }}{{ end -}}
+{{- $absolute := "" -}}
+{{- with $url -}}
+  {{- if hasPrefix . "//" }}{{ $absolute = printf "https:%s" . -}}
+  {{- else if $full }}{{ $absolute = . -}}
+  {{- else }}{{ $absolute = partial "abs-url.html" . }}{{ end -}}
+{{- end -}}
+{{- $web = gt (len (findRE `(?i)^https?:` $absolute)) 0 -}}
+{{- return (dict "url" $url "absolute" $absolute "web" $web "newTab" $newTab) -}}

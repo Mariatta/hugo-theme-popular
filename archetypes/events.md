@@ -35,6 +35,13 @@ speaker = ""
 
 rsvp = "https://example.com/rsvp"
 
+# Online meeting link (Zoom, Meet, Jitsi, ...). Shows a "Join online" button
+# and goes into the calendar feed, so it lands in subscribers' calendars.
+# PUBLIC: anyone can read it on the event page, in the .ics feed, and in this
+# file if the repo is public. Use a link with a waiting room or passcode, or
+# leave this empty and send the link to RSVPs privately.
+# joinUrl = "https://example.com/meeting"
+
 # Still being planned: shows a "Planning" badge instead of "Confirmed", and
 # hides the RSVP button until you remove this, even with `rsvp` filled in.
 # planning = true

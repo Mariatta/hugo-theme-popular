@@ -1,0 +1,42 @@
+# Fixture site for the join-link build-and-grep test (PARITY.md, "Join
+# links"). The online event's joinUrl carries a comma and a semicolon, which
+# the feed must escape in LOCATION and DESCRIPTION and leave raw in
+# CONFERENCE. The planning and cancelled events carry join links that must not
+# appear anywhere in the build, nor may their RSVP links; the cancelled event
+# is the earliest, so it is the home page's next event too. The app-link event
+# pins that any `scheme:` link is written as is and opens in the same tab, and
+# the uppercase event that `HTTPS:` still counts as a web link for the
+# JSON-LD, and the protocol-relative event that `//` gets https:. The dangling
+# venueRef event pins the fallback to the flat venue, the address-only event
+# that an address with no venue name is the LOCATION ahead of the join link,
+# and the relative joinUrl pins that the feed and JSON-LD make it absolute and
+# that the button stays in the same tab. Built and grepped by
+# .github/workflows/image-alt.yml.
+baseURL = "https://example.com/"
+title = "Join Links Fixture"
+theme = "popular"
+buildFuture = true
+
+[outputs]
+  home = ["HTML", "LLMS"]
+
+[params]
+  brandName = "Join links"
+  brandSub = "Fixture"
+  logo = "images/logo.png"
+  ogImage = "images/hero.png"
+
+  [params.footer]
+    tagline = "Fixture footer"
+    [params.footer.credit]
+      label = "Popular. A Hugo theme by Mariatta."
+      url = "https://popular.mariatta.ca/"
+
+[mediaTypes."text/calendar"]
+  suffixes = ["ics"]
+
+[outputFormats.Calendar]
+  mediaType = "text/calendar"
+  baseName = "calendar"
+  isPlainText = true
+  noUgly = true

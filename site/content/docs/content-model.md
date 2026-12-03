@@ -47,7 +47,7 @@ guestAuthors:
 
 ## Events
 
-`title`, `date` (the event's start, decides upcoming vs past automatically), `description`, `image`, `tags[]`, `time`, `rsvp`, and `venueWanted = true` for a "Venue wanted" badge.
+`title`, `date` (the event's start, decides upcoming vs past automatically), `description`, `image`, `tags[]`, `time`, `rsvp`, `joinUrl` ([online events](#online-events-and-join-links), and read the warning there), and `venueWanted = true` for a "Venue wanted" badge.
 
 Write `date` and `endDate` without a UTC offset: `2027-01-16` or `2027-01-16T18:00:00`, not `2027-01-16T18:00:00-07:00`. With an offset the day can shift by one, and the Hugo and Astro themes then show different days.
 
@@ -86,7 +86,7 @@ talks:
 ```
 {{% /fw %}}
 
-**State:** an event row carries one badge. `cancelled = true` shows "Cancelled", `planning = true` shows "Planning", a missing venue shows "Venue wanted", and everything else shows "Confirmed", in that order. Use `planning` for an event that is on the calendar but not nailed down yet: it also hides the RSVP button everywhere, including the home page, so you can fill `rsvp` in ahead of time and have it appear the moment you drop the flag.
+**State:** an event row carries one badge. `cancelled = true` shows "Cancelled", `planning = true` shows "Planning", a missing venue shows "Venue wanted", and everything else shows "Confirmed", in that order. Use `planning` for an event that is on the calendar but not nailed down yet: it also hides the RSVP button everywhere, including the home page, so you can fill `rsvp` in ahead of time and have it appear the moment you drop the flag. A cancelled event hides the RSVP button too.
 
 **Where:** either `venueRef = "slug"` pointing at a [venue page](#venues) (inherits its name, address and arrival notes), or the flat `venue` + `address` fields for a one-off location.
 
@@ -96,6 +96,32 @@ talks:
 
 {{% fw "hugo" %}}
 Set `buildFuture = true` in your `hugo.toml`. Upcoming events have a future `date`, and without it Hugo treats that as a future publish date and drops them from the build.
+{{% /fw %}}
+
+### Online events and join links
+
+`joinUrl` is the meeting link for an online or hybrid event (Zoom, Google Meet, Jitsi, a livestream). It adds a "Join online" button to the event page and goes into the [calendar feed](/docs/configuration/#calendar-feed-ical), so it shows up inside the event in subscribers' calendars: in the description, and as the location when the event has no physical venue. While `planning = true` the built site leaves it out, page and feed alike, and a cancelled event never shows it. That keeps it off the site, not out of sight: your content file is as public as your repository, so on a public repository the link is readable from the moment you commit it, planning or not. Pair it with `online = true` for the [structured data](/docs/seo/).
+
+Use the whole link, copied from your meeting app and starting with `https://`. A web link opens in a new tab. App links (`zoommtg://`, `msteams:`, `tel:`) are kept as written, and a page on your own site works as a path (`/watch/live/`); both open in the same tab. An empty `joinUrl` means no link. The build stops with a message on a link with neither a scheme (`https://`, `zoommtg:`) nor a leading `/` (`meet.google.com/abc-defg` would otherwise point at a page on your site), a link with a space or an invisible character in it (paste the passcode somewhere else), a link with a backslash, a link split over two lines, or a `javascript:`, `data:` or `vbscript:` link.
+
+{{% callout tone="warn" title="A join link here is public" %}}
+Anyone can find a `joinUrl`, not just people who RSVP'd. It is in the event page's HTML, in `/events/calendar.ics` (which anyone can fetch, subscribed or not, and which calendar services cache), in search engines that crawl either one, and in your content file, so it is also in your repository's history if the repository is public. It also stays on the event page after the event is over, for as long as the page exists, so a recurring meeting room linked from last month's event is still findable. Deleting it later does not take it back from calendars that already synced it or from git history.
+
+Only use `joinUrl` for a link you would be fine posting publicly. For anything else, turn on your meeting tool's protections (a waiting room, a passcode, sign-in required), or leave `joinUrl` out and send the link to registered attendees through your RSVP tool. If your repository is public, `planning = true` is not a way to keep a link private until the day.
+{{% /callout %}}
+
+{{% fw "hugo" %}}
+```toml
+online = true
+joinUrl = "https://example.com/meeting/123"
+```
+{{% /fw %}}
+
+{{% fw "astro" %}}
+```yaml
+online: true
+joinUrl: "https://example.com/meeting/123"
+```
 {{% /fw %}}
 
 ## Organizers

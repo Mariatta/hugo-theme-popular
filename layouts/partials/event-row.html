@@ -4,8 +4,9 @@
 {{- $tbd := or .Params.venueWanted (and (not .Params.venue) (not $venuePage)) -}}
 {{- /* Planning: the event is on the calendar but its details are not settled.
      Wins over the venue-wanted badge, which is inferred, and hides the RSVP
-     button even when `rsvp` is already filled in. */ -}}
+     button even when `rsvp` is already filled in, as a cancelled event does. */ -}}
 {{- $planning := eq .Params.planning true -}}
+{{- $takesRsvp := not (or $planning (eq .Params.cancelled true)) -}}
 {{- /* Speaker line: resolved /speakers/ names, falling back to the plain string. */ -}}
 {{- $names := slice -}}
 {{- range .Params.speakers }}{{ with site.GetPage (print "/speakers/" .) }}{{ $names = $names | append .Title }}{{ else }}{{ warnf "%s: speaker %q matches no speaker page" $.File.Path . }}{{ end }}{{ end -}}
@@ -32,6 +33,6 @@
     {{ else if $planning }}<span class="g-badge g-badge--soft">{{ i18n "eventPlanning" }}</span>
     {{ else if $tbd }}<span class="g-badge g-badge--warning g-badge--soft">{{ i18n "venueWanted" }}</span>
     {{ else }}<span class="g-badge g-badge--success g-badge--soft">{{ i18n "confirmed" }}</span>{{ end }}
-    {{ if not $planning }}{{ with .Params.rsvp }}<a class="g-btn g-btn--primary g-btn--sm" href="{{ partial "rel-href.html" . }}"><i class="fa-solid fa-calendar" aria-hidden="true"></i>{{ i18n "rsvp" }}</a>{{ end }}{{ end }}
+    {{ if $takesRsvp }}{{ with .Params.rsvp }}<a class="g-btn g-btn--primary g-btn--sm" href="{{ partial "rel-href.html" . }}"><i class="fa-solid fa-calendar" aria-hidden="true"></i>{{ i18n "rsvp" }}</a>{{ end }}{{ end }}
   </div>
 </div>
