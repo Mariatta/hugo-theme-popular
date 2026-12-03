@@ -54,9 +54,9 @@ Optional event fields:
   `EventScheduled`; the structured data only leaves out the RSVP and join
   links, as the page does.
 - `online = true`: an online event (virtual location, online attendance mode).
-  The virtual location's URL is the event's `joinUrl` when it is a web link
-  (and not planning or cancelled), otherwise `rsvp` (not while planning or cancelled),
-  otherwise the event page. That puts the join link in the page's structured
+  The virtual location's URL is the event's `joinUrl` when it is a web link,
+  otherwise `rsvp`, otherwise the event page. A planning or cancelled event
+  uses the event page. That puts the join link in the page's structured
   data too, which search engines read: see
   [online events and join links](/docs/content-model/#online-events-and-join-links).
 - `price`, `currency`, `cost`: for paid events (`cost` is the displayed text,
